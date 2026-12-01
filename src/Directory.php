@@ -251,7 +251,7 @@ final class Directory
         $source = Path::normalize($source);
         $destination = Path::normalize($destination);
 
-        self::assertNotSelfDirectory($source, $destination);
+        self::assertNotSelf($source, $destination);
 
         if (self::processCallback($options['beforeCopy'] ?? null, $source, $destination) === false) {
             return;
@@ -356,7 +356,7 @@ final class Directory
      *
      * @throws InvalidArgumentException
      */
-    private static function assertNotSelfDirectory(string $source, string $destination): void
+    private static function assertNotSelf(string $source, string $destination): void
     {
         if ($source === $destination || str_starts_with($destination, $source . '/')) {
             throw new InvalidArgumentException('Trying to copy a directory to itself or a subdirectory.');
