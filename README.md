@@ -27,46 +27,90 @@ The package could be installed with [Composer](https://getcomposer.org):
 composer require yiisoft/files
 ```
 
-## FileHelper usage
+## Usage
 
-FileHelper provides static methods you can use for various filesystem-related operations.
+The package provides focused static APIs for common filesystem tasks:
 
-### Working with directories
+- `Path` - path normalization.
+- `File` - file operations.
+- `Directory` - directory operations.
+- `Finder` - searching files/directories and getting last modified time.
+
+`FileHelper` is still available as a legacy API.
+
+### Paths
+
+Normalize a path:
+
+```php
+use Yiisoft\Files\Path;
+
+$path = '/home/samdark/./test/..///dev\yii/';
+echo Path::normalize($path);
+// outputs:
+// /home/samdark/dev/yii
+```
+
+### Files
+
+Open a file. Same as PHP's `fopen()` but throws exceptions:
+
+```php
+use Yiisoft\Files\File;
+
+$handler = File::open('/path/to/file', 'rb');
+```
+
+Copy a file:
+
+```php
+use Yiisoft\Files\File;
+
+$source = '/path/to/file';
+$destination = '/path/to/destination';
+File::copy($source, $destination);
+```
+
+Additional options can be passed as the third argument, such as `beforeCopy`, `afterCopy`, `dirMode`, and `fileMode`.
+Check the method phpdoc for the full list of options.
+
+### Directories
 
 Ensure a directory exists:
 
 ```php
-use \Yiisoft\Files\FileHelper;
+use Yiisoft\Files\Directory;
 
 $directory = '/path/to/dir';
-FileHelper::ensureDirectory($directory);
+Directory::ensure($directory);
 ```
 
 Ensure a directory exists, and permission specified is set:
 
 ```php
-use \Yiisoft\Files\FileHelper;
+use Yiisoft\Files\Directory;
 
 $directory = '/path/to/dir';
-FileHelper::ensureDirectory($directory, 0775);
+Directory::ensure($directory, 0775);
 ```
 
 Remove a directory:
 
 ```php
-use \Yiisoft\Files\FileHelper;
+use Yiisoft\Files\Directory;
 
 $directory = '/path/to/dir';
-FileHelper::removeDirectory($directory);
+Directory::remove($directory);
 ```
 
-Remove everything within a directory but not directory itself:
+Clear directory contents without removing the directory itself:
 
 ```php
-use \Yiisoft\Files\FileHelper;
+use Yiisoft\Files\Directory;
+use Yiisoft\Files\PathMatcher\PathMatcher;
 
 $directory = '/path/to/dir';
-FileHelper::clearDirectory($directory, [
+Directory::clear($directory, [
     'traverseSymlinks' => false,
     'filter' => (new PathMatcher())
         ->only('**.png', '**.jpg')
@@ -77,63 +121,70 @@ FileHelper::clearDirectory($directory, [
 Check if directory is empty:
 
 ```php
-use \Yiisoft\Files\FileHelper;
+use Yiisoft\Files\Directory;
 
 $directory = '/path/to/dir';
-FileHelper::isEmptyDirectory($directory);
+Directory::isEmpty($directory);
 ```
 
-Copy directory:
+Copy a directory:
 
 ```php
-use \Yiisoft\Files\FileHelper;
+use Yiisoft\Files\Directory;
 
 $source = '/path/to/source';
 $destination = '/path/to/destination';
-FileHelper::copyDirectory($source, $destination);
+Directory::copy($source, $destination);
 ```
 
-Additional options could be specified as third argument such as `filter` or `copyEmptyDirectories`.
-Check method phpdoc for a full list of options.
+Additional options can be passed as the third argument, such as `filter`, `recursive`, `copyEmptyDirectories`, `beforeCopy`, and `afterCopy`.
+Check the method phpdoc for the full list of options.
 
-Copy file:
+Remove a file or symlink:
 
 ```php
-use \Yiisoft\Files\FileHelper;
+use Yiisoft\Files\Directory;
 
-$source = '/path/to/file';
-$destination = '/path/to/destination';
-FileHelper::copyFile($source, $destination);
+$file = '/path/to/file.txt';
+Directory::unlink($file);
 ```
 
-Additional options could be specified as third argument such as `beforeCopy` or `afterCopy`.
-Check method phpdoc for a full list of options.
+### Finder
 
-### Search
-
-Searching for files:
+Search for files:
 
 ```php
-use \Yiisoft\Files\FileHelper;
+use Yiisoft\Files\Finder;
 use Yiisoft\Files\PathMatcher\PathMatcher;
 
-$files = FileHelper::findFiles('/path/to/where/to/search', [
+$files = Finder::files('/path/to/where/to/search', [
     'filter' => (new PathMatcher())
         ->only('**.png', '**.jpg')
         ->except('**/logo.png'),
 ]);
 ```
 
-Searching for directories:
+Search for directories:
 
 ```php
-use \Yiisoft\Files\FileHelper;
+use Yiisoft\Files\Finder;
 use Yiisoft\Files\PathMatcher\PathMatcher;
 
-$directories = FileHelper::findDirectories('/path/to/where/to/search', [
+$directories = Finder::directories('/path/to/where/to/search', [
     'filter' => (new PathMatcher())->except('**meta'),
 ]);
 ```
+
+Get the last modified time for files/directories:
+
+```php
+use Yiisoft\Files\Finder;
+
+$directory = '/path/to/dir';
+$time = Finder::lastModifiedTime($directory);
+```
+
+This method differs from PHP's `filemtime()` because it scans a directory and selects the latest modification time from all files.
 
 ### Path matchers
 
@@ -143,47 +194,9 @@ using a list of `PathMatcherInterface` sequentially.
 
 Pattern matching is based on `yiisoft/strings` package [and is described in its readme](https://github.com/yiisoft/strings#wildcardpattern-usage).
 
-### Other
+### FileHelper (legacy)
 
-Open a file. Same as PHP's `fopen()` but throwing exceptions.
-
-```php
-use \Yiisoft\Files\FileHelper;
-
-$handler = FileHelper::openFile('/path/to/file', 'rb');
-```
-
-Get last modified time for a directory or file:
-
-```php
-use \Yiisoft\Files\FileHelper;
-
-$directory = '/path/to/dir';
-$time = FileHelper::lastModifiedTime($directory);
-```
-
-The method is different from PHP's `filemtime()` because it actually scans a directory and selects the largest
-modification time from all files.
-
-Remove a file or symlink:
-
-```php
-use \Yiisoft\Files\FileHelper;
-
-$file = '/path/to/file.txt';
-FileHelper::unlink($file);
-```
-
-Normalize a path:
-
-```php
-use \Yiisoft\Files\FileHelper;
-
-$path = '/home/samdark/./test/..///dev\yii/';
-echo FileHelper::normalizePath($path);
-// outputs:
-// /home/samdark/dev/yii
-```
+`FileHelper` remains available for backward compatibility. New code should prefer `Path`, `File`, `Directory`, and `Finder`.
 
 ## Documentation
 
