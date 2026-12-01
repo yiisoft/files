@@ -2,7 +2,7 @@
 
 ## 2.1.2 under development
 
-- no changes in this release.
+- New 123: Add `Path`, `File`, `Directory`, and `Finder` classes extracted from `FileHelper` (@Pekhov14)
 
 ## 2.1.1 October 30, 2026
 
