@@ -17,7 +17,7 @@ use function restore_error_handler;
 use function set_error_handler;
 use function sprintf;
 
-class File
+final class File
 {
     /**
      * Opens a file or URL.

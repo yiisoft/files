@@ -30,7 +30,7 @@ use function unlink;
 
 use const DIRECTORY_SEPARATOR;
 
-class Directory
+final class Directory
 {
     /**
      * Open directory handle.
@@ -100,6 +100,7 @@ class Directory
                 }
                 return true;
             });
+
             try {
                 mkdir($path, $mode, true);
             } finally {
@@ -317,27 +318,34 @@ class Directory
                 $errorNumber,
             );
         });
+
         try {
-            $isWindows = DIRECTORY_SEPARATOR === '\\';
-            if ($isWindows) {
-                if (is_link($path)) {
-                    try {
-                        unlink($path);
-                    } catch (RuntimeException) {
-                        rmdir($path);
-                    }
-                } else {
-                    if (file_exists($path) && !is_writable($path)) {
-                        chmod($path, 0777);
-                    }
-                    unlink($path);
-                }
-            } else {
+            if (!self::isWindows()) {
                 unlink($path);
+                return;
             }
+
+            if (is_link($path)) {
+                try {
+                    unlink($path);
+                } catch (RuntimeException) {
+                    rmdir($path);
+                }
+                return;
+            }
+
+            if (file_exists($path) && !is_writable($path)) {
+                chmod($path, 0777);
+            }
+            unlink($path);
         } finally {
             restore_error_handler();
         }
+    }
+
+    private static function isWindows(): bool
+    {
+        return DIRECTORY_SEPARATOR === '\\';
     }
 
     /**

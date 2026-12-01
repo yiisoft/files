@@ -19,7 +19,7 @@ use function is_file;
 use function is_string;
 use function readdir;
 
-class Finder
+final class Finder
 {
     /**
      * Returns the last modification time for the given paths.

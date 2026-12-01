@@ -14,7 +14,7 @@ use function str_starts_with;
 use function strtr;
 use function substr;
 
-class Path
+final class Path
 {
     /**
      * Normalizes a file/directory path.
